@@ -1,7 +1,7 @@
 {
   "name": "mate",
-  "version": "0.20.0",
-  "description": "Zetje — gratis, lokale schaakanalyse met Blokje de mascotte. Chrome-extensie voor chess.com, lichess en meer.",
+  "version": "0.20.1",
+  "description": "Mate: a free chess coach next to your board. Check your chess.com, lichess and Duolingo games with Stockfish, running locally in a Chrome extension.",
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",

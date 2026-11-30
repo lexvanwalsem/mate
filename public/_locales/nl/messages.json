@@ -1,17 +1,17 @@
 {
   "extName": {
-    "message": "Zetje"
+    "message": "Mate"
   },
   "extDescription": {
-    "message": "Gratis lokale schaakanalyse met Blokje de mascotte. Werkt met chess.com, lichess en PGN."
+    "message": "Gratis lokale schaakanalyse met Blokje de mascotte. Werkt met chess.com, lichess, Duolingo en PGN."
   },
   "actionTitle": {
-    "message": "Analyseer deze partij met Zetje"
+    "message": "Analyseer deze partij met Mate"
   },
   "menuTitle": {
-    "message": "Analyseer geselecteerde PGN met Zetje"
+    "message": "Analyseer geselecteerde PGN met Mate"
   },
   "buttonLabel": {
-    "message": "Check met Zetje"
+    "message": "Check met Mate"
   }
 }

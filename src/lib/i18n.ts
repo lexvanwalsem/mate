@@ -353,7 +353,7 @@ const en = {
 export type Key = keyof typeof en;
 
 const nl: Record<Key, string> = {
-  "app.name": "Zetje",
+  "app.name": "Mate",
   "nav.theme": "Licht of donker",
   "nav.style": "Stukken en bord",
   "home.reactions": "Stukken reageren op het bord",
