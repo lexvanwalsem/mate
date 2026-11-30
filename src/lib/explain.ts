@@ -114,6 +114,21 @@ function planOf(fen: string, pv: string[], mover: "w" | "b"): { mate: boolean; g
   return { mate, gain, line: lineText(fen, steps as never), arrows };
 }
 
+/** A forced mate, written out: the moves up to the mate, the first (key) move and arrows for the mating side. */
+function mateLine(fen: string, pv: string[], n: number, color: string): { text: string; key: string; arrows: Arrow[] } {
+  const game = new Chess(fen);
+  const steps: { san: string; from: string; to: string; color: string }[] = [];
+  for (const uci of pv.slice(0, n * 2 - 1)) {
+    try {
+      steps.push(game.move(uciMoveParams(uci)));
+    } catch {
+      break;
+    }
+  }
+  const arrows = steps.filter((m) => m.color === steps[0]?.color).slice(0, 3).map((m) => arrow(m.from, m.to, color));
+  return { text: lineText(fen, steps as never), key: steps[0]?.san ?? "", arrows };
+}
+
 /**
  * What a move does, in one or two sentences, told to the player at the bottom of the board:
  * "you" for their own moves, "your opponent" for the other side. Like a coach next to the board.
@@ -145,7 +160,8 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
   else if (wasCheck && m.piece === "k") main = t("x.escape", voice);
   else if (wasCheck && !m.captured) main = t("x.block", { ...voice, piece: piece(m.piece) });
   else if (m.captured && p > 1 && a.sans[p - 2].includes("x") && a.uciMoves[p - 2].slice(2, 4) === m.to) main = t("x.recapture", { ...voice, piece: piece(m.captured) });
-  else if (m.captured) main = t(!attackedBack ? "x.takeFree" : VALUE[m.captured] >= VALUE[m.piece] ? "x.trade" : "x.takeRisk", { ...voice, piece: piece(m.captured), mover: piece(m.piece) });
+  else if (m.captured && board.inCheck()) main = t("x.takeCheck", { ...voice, piece: piece(m.captured) });
+  else if (m.captured) main = t(!attackedBack ? "x.takeFree" : VALUE[m.captured] > VALUE[m.piece] ? "x.tradeUp" : VALUE[m.captured] === VALUE[m.piece] ? "x.trade" : "x.takeRisk", { ...voice, piece: piece(m.captured), mover: piece(m.piece) });
   else if (board.inCheck()) main = t("x.check", { ...voice, piece: piece(m.piece) });
   else if ((m.piece === "n" || m.piece === "b") && /[18]/.test(m.from[1]) && p <= 24) main = t("x.develop", { ...voice, piece: piece(m.piece) });
   else if (m.piece === "p" && ["d4", "e4", "d5", "e5"].includes(m.to) && p <= 16) main = t("x.center", voice);
@@ -155,6 +171,16 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
 
   // What it leads to: for weak moves the engine's answer, for good moves the threat or the plan.
   const extra: string[] = [];
+  // Mate in sight, before and after the move, for each side (moves until mate, or undefined).
+  const mateFor = (mate: number | undefined, color: string) => (mate !== undefined && mate !== 0 && mate > 0 === (color === "w") ? Math.abs(mate) : undefined);
+  const lineBefore = a.positions[p - 1].lines[0];
+  const lineAfter = a.positions[p].lines[0];
+  const moverMateBefore = mateFor(lineBefore?.mate, m.color);
+  const moverMateAfter = mateFor(lineAfter?.mate, m.color);
+  const enemyMateBefore = mateFor(lineBefore?.mate, enemy);
+  const enemyMateAfter = mateFor(lineAfter?.mate, enemy);
+  const missedMate = !!moverMateBefore && !moverMateAfter;
+  const walkedIntoMate = !!enemyMateAfter && !enemyMateBefore;
   const bestUci = a.positions[p - 1].bestMove;
   const bestSan = bestUci && bestUci !== a.uciMoves[p - 1] ? uciToSan(a.fens[p - 1], bestUci) : undefined;
   if (BAD.includes(cls)) {
@@ -163,13 +189,13 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
     if (replyUci) {
       const g = new Chess(a.fens[p]);
       const r = g.move(uciMoveParams(replyUci));
-      arrows.push(arrow(r.from, r.to, ORANGE));
+      if (!walkedIntoMate) arrows.push(arrow(r.from, r.to, ORANGE));
       const mateAgainst = replyMate !== undefined && (m.color === "w" ? replyMate < 0 : replyMate > 0);
       const other = { O: t(mine ? "x.oppLower" : "x.youLower") };
       const chased = !r.captured && g.attackers(to, enemy).includes(r.to as Square) && VALUE[m.piece] > VALUE[r.piece];
-      if (r.san.endsWith("#")) extra.push(t("x.allowsMateNow", { reply: r.san }));
-      else if (mateAgainst) extra.push(t("x.allowsMate", { reply: r.san }));
-      else if (r.captured) extra.push(t("x.allows", { reply: r.san, gain: t("x.a", { piece: piece(r.captured) }) }));
+      if (walkedIntoMate || mateAgainst) {
+        // told below, with the whole mating line
+      } else if (r.captured) extra.push(t("x.allows", { reply: r.san, gain: t("x.a", { piece: piece(r.captured) }) }));
       else if (!defended && attackedBack && VALUE[m.piece] >= 3) extra.push(t("x.hanging", { mover: piece(m.piece), sq: m.to }));
       else if (chased) extra.push(t("x.chased", { ...other, reply: r.san, mover: piece(m.piece) }));
       else extra.push(t("x.allowsMove", { ...other, reply: r.san }));
@@ -181,11 +207,11 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
         if (hitter) arrows.push(arrow(hitter, m.to, RED));
       }
     }
-    if (bestSan && bestUci) {
-      extra.push(t("x.better", { best: bestSan }));
+    if (bestSan && bestUci && !missedMate) {
+      extra.push(t(walkedIntoMate && mine ? "x.stopMate" : "x.better", { best: bestSan }));
       arrows.push(arrow(bestUci.slice(0, 2), bestUci.slice(2, 4), GREEN));
     }
-  } else if (cls === MC.Miss && bestSan && bestUci) {
+  } else if (cls === MC.Miss && bestSan && bestUci && !missedMate) {
     arrows.push(arrow(bestUci.slice(0, 2), bestUci.slice(2, 4), GREEN));
     const plan = planOf(a.fens[p - 1], a.positions[p - 1].lines[0]?.pv ?? [], m.color);
     if (plan && (plan.mate || plan.gain >= 1)) {
@@ -222,11 +248,32 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
       if (hitter) arrows.push(arrow(hitter, m.to, RED));
     }
   }
-  // Already decided before this move: say so, it changes what the move means.
-  const mateBefore = a.positions[p - 1].lines[0]?.mate;
-  if (mateBefore !== undefined && mateBefore !== 0) {
-    const forMover = (mateBefore > 0) === (m.color === "w");
-    extra.push(t(`x.${forMover ? "wonAnyway" : "lostAnyway"}.${me}` as Key, { n: Math.abs(mateBefore) }));
+  // Mate coaching: a missed mate with the key move, a mate that is still on, a mate you walked into,
+  // and a heads-up when it is now the bottom player's turn with a mate on the board.
+  const mateNotes: string[] = [];
+  if (missedMate && lineBefore) {
+    const line = mateLine(a.fens[p - 1], lineBefore.pv, moverMateBefore!, VIOLET);
+    mateNotes.push(t(`x.${moverMateBefore === 1 ? "hadMate1" : "hadMate"}.${me}` as Key, { n: moverMateBefore!, line: line.text, key: line.key }));
+    arrows.push(...line.arrows);
+  } else if (moverMateBefore && moverMateAfter && !extra.some((e) => e.includes("#"))) {
+    mateNotes.push(t(`x.keepsMate.${me}` as Key, { n: moverMateAfter }));
+  } else if (walkedIntoMate && lineAfter) {
+    if (mine) {
+      const line = mateLine(a.fens[p], lineAfter.pv, enemyMateAfter!, ORANGE);
+      mateNotes.push(t("x.nowMated", { n: enemyMateAfter!, line: line.text }));
+      arrows.push(...line.arrows);
+    } else {
+      // do not give the answer away: it is the bottom player's turn to find it
+      mateNotes.push(t("x.yourTurnMate", { n: enemyMateAfter! }));
+    }
+  } else if (enemyMateBefore) {
+    mateNotes.push(t(`x.lostAnyway.${me}` as Key, { n: enemyMateBefore }));
+    if (!mine && enemyMateAfter) mateNotes.push(t("x.yourTurnMateStill", { n: enemyMateAfter }));
   }
+  // The most important first: a missed mate right after the move itself; a heads-up for your turn at the very end;
+  // a mate you walked into just before "would have stopped it".
+  if (missedMate) extra.unshift(...mateNotes);
+  else if (walkedIntoMate && !mine) extra.push(...mateNotes);
+  else extra.splice(BAD.includes(cls) && bestSan ? extra.length - 1 : extra.length, 0, ...mateNotes);
   return { text: [main, ...extra].join(" "), arrows };
 }

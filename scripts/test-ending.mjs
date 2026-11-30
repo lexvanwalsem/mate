@@ -107,6 +107,23 @@ try {
   const rEnd = await r.ev(`document.querySelector(".end-line")?.innerText ?? ""`);
   expect("the coach says who resigned", /Lex resigned\. Oscar wins\./.test(rEnd), JSON.stringify(rEnd));
   await r.shot("end-3-resign");
+
+  // Mate coaching: a heads-up when it is your turn with a mate, a missed mate with the key move,
+  // and a warning when you walk into one.
+  const q = await open(id, '[White "Lex"]\n[Black "Oscar"]\n[Result "*"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qf3 Nd4 5. Qd1 *');
+  const coach = async (i) => {
+    await q.ev(`document.querySelectorAll(".move")[${i}].click()`);
+    await sleep(400);
+    return q.ev(`document.querySelector(".bubble p")?.innerText ?? ""`);
+  };
+  const heads = await coach(5);
+  expect("your turn with a mate: a heads-up that does not give the move away", /Your turn: you now have mate in 1/.test(heads) && !/Qxf7/.test(heads), JSON.stringify(heads));
+  const missed = await coach(6);
+  expect("a missed mate names the key move", /You had mate in 1: Qxf7#/.test(missed), JSON.stringify(missed));
+  await q.ev(`[...document.querySelectorAll(".controls button")].find((b) => b.innerText === "Flip board").click()`);
+  await sleep(300);
+  const walked = await coach(5);
+  expect("walking into a mate gets a warning with the line and what would have stopped it", /now your opponent has mate in 1: 4\. Qxf7#/.test(walked) && /would have stopped it/.test(walked), JSON.stringify(walked));
 } finally {
   proc.kill();
 }

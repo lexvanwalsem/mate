@@ -72,6 +72,7 @@ already logged in to.
 | Why is my move bad? | The evaluation drops | "This allows Nxe5, which wins a pawn", with the punishing move as an orange arrow, and **Why bad?** plays it |
 | What was the plan? | A long engine line | "The idea: after 22. axb5 Qc7 23. c4 you win a pawn", the line read until the position is calm |
 | Does it still matter? I was lost anyway | Every move scores the same | "From here it was already mate in 3 for your opponent. Still, keep your pieces safe: your opponent can still miss the mate." A hung rook is still a blunder |
+| Did I miss a mate, or walk into one? | A mate score in the evaluation | "You had mate in 2: 18. Qxh7+ Kxh7 19. Rh3#. The key was Qxh7+. Next time, look at every check first." Or: "Careful: now your opponent has mate in 1: Qxf7#. g6 would have stopped it." When it is your turn with a mate, the coach only tells you it is there, so you can find it yourself |
 | What if they had played something else? | Set up the position yourself | Drag any piece, for either side, and the engine judges your own line live |
 | How do I get better? | Nothing | Your mistakes become training positions, plus lessons and puzzles |
 
