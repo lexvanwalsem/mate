@@ -33,7 +33,7 @@ function scanPage(): { pgn?: string; url?: string } {
   return link ? { url: link.href } : {};
 }
 
-// Toolbar button: ask the content script (chess.com, lichess, duolingo); on other sites scan the page; else just open Zetje.
+// Toolbar button: ask the content script (chess.com, lichess, duolingo); on other sites scan the page; else just open Mate.
 chrome.action.onClicked.addListener((tab) => {
   const scanOrOpen = async () => {
     try {

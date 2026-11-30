@@ -24,7 +24,7 @@
   <img src="docs/review.png" alt="The review: the coach explains Qh5, the board shows the punishing answer and the better move as arrows" width="900">
 </p>
 
-In Dutch the app is called **Zetje** ("a little move"), in English **Mate**: your chess mate, and a nod to checkmate.
+Mate is your chess mate, and a nod to checkmate. The interface speaks English and Dutch.
 
 ## The problem
 

@@ -3,7 +3,7 @@
     "message": "Mate"
   },
   "extDescription": {
-    "message": "Free local chess game analysis with Blokje the mascot. Works with chess.com, lichess and PGN."
+    "message": "Free local chess game analysis with Blokje the mascot. Works with chess.com, lichess, Duolingo and PGN."
   },
   "actionTitle": {
     "message": "Analyze this game with Mate"

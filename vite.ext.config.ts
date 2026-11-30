@@ -13,7 +13,7 @@ export default defineConfig({
     lib: {
       entry: path.resolve(__dirname, `src/extension/${target}.ts`),
       formats: ["iife"],
-      name: `zetje_${target.replace("-", "_")}`,
+      name: `mate_${target.replace("-", "_")}`,
       fileName: () => `${target}.js`,
     },
   },
