@@ -77,7 +77,7 @@ try {
   await move("a2", "a3");
   await sleep(400);
   const wrong = await text(".task-msg");
-  expect("a move outside the opening stays on the board with what is usual", (await ev(`document.querySelector(".task-steps li.on")?.className ?? ""`)).includes("wrong") && /(not a usual move|played too)/.test(wrong), JSON.stringify(wrong));
+  expect("a move outside the opening stays on the board, with why and what is usual", /a3 /.test(wrong) && /masters play Nf3/i.test(wrong) && /Nf3 develops the knight/.test(wrong), JSON.stringify(wrong));
   expect("the master moves are shown as a table", (await ev(`document.querySelectorAll(".book-move").length`)) > 0);
   await shot("openings-2-practise-wrong");
   expect("try again is offered", await button("Try again", ".card.task"));
@@ -85,7 +85,13 @@ try {
   // Learn: idea, plans, master statistics and the main line step by step.
   await button("Learn", ".op-modes");
   await sleep(300);
-  await button("Italian", ".op-group");
+  expect("the opening list is out of the way once an opening is chosen", !(await ev(`!!document.querySelector(".op-chooser")`)) && /Italian Game/.test(await text(".op-current")));
+  await ev(`document.querySelector(".op-current")?.click()`);
+  await sleep(300);
+  expect("Change opens the list of openings with their idea", (await ev(`document.querySelectorAll(".op-choice").length`)) === 11, String(await ev(`document.querySelectorAll(".op-choice").length`)));
+  await button("Italian Game", ".op-chooser");
+  await sleep(300);
+  expect("picking one closes the list again", !(await ev(`!!document.querySelector(".op-chooser")`)));
   for (let i = 0; i < 30; i++) { if ((await ev(`document.querySelectorAll(".book-move").length`)) > 0) break; await sleep(300); }
   expect("learn shows the idea, plans and the trap", /Watch out:/.test(await text(".op-info")) && (await ev(`document.querySelectorAll(".op-plans li").length`)) === 3);
   expect("and what masters play from the start position", /e4/.test(await text(".book-card")) && /master games/.test(await text(".book-card")));
@@ -93,7 +99,16 @@ try {
   for (let i = 0; i < 30; i++) { if (/Italian/.test(await text(".topbar-title"))) break; await sleep(300); }
   expect("stepping through the main line names the opening on the board", /Italian Game/.test(await text(".topbar-title")), JSON.stringify(await text(".topbar-title")));
   await sleep(1200);
+  const why = await text(".op-why");
+  expect("learn explains the last move and the next one", /Bc4 develops the bishop/.test(why) || /Next:/.test(why), JSON.stringify(why));
   await shot("openings-3-learn");
+  // Off the main line the arrows keep working: play a5 instead of the main move Bc5.
+  await move("a7", "a5");
+  for (let i = 0; i < 30; i++) { if ((await ev(`document.querySelectorAll(".arrows .arrow").length`)) > 0) break; await sleep(300); }
+  expect("off the main line there is still an arrow", (await ev(`document.querySelectorAll(".arrows .arrow").length`)) > 0);
+  const off = await text(".op-why");
+  expect("and the move is explained as doubtful, with what masters play", /pawn move on the side/.test(off) && /(Masters played .+ most here|engine)/.test(off), JSON.stringify(off));
+  await shot("openings-4-off-main");
   const fit = await ev(`document.documentElement.scrollHeight - innerHeight`);
   expect("the page still fits the screen", fit <= 0, String(fit));
 } finally {
