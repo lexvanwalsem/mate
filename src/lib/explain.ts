@@ -171,6 +171,8 @@ export function explainMove(a: GameAnalysis, p: number, persp: Side): Explanatio
 
   // What it leads to: for weak moves the engine's answer, for good moves the threat or the plan.
   const extra: string[] = [];
+  // The first move out of known opening theory.
+  if (p > 1 && a.positions[p - 1].moveClassification === MC.Opening) extra.push(t(`x.leftBook.${me}` as Key));
   // Mate in sight, before and after the move, for each side (moves until mate, or undefined).
   const mateFor = (mate: number | undefined, color: string) => (mate !== undefined && mate !== 0 && mate > 0 === (color === "w") ? Math.abs(mate) : undefined);
   const lineBefore = a.positions[p - 1].lines[0];

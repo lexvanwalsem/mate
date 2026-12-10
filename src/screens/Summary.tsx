@@ -2,10 +2,11 @@ import Mascot from "@/ui/Mascot";
 import ClassBadge from "@/ui/ClassBadge";
 import PlayerBar from "@/ui/PlayerBar";
 import CountUp from "@/ui/CountUp";
+import OpeningCard from "@/ui/OpeningCard";
 import { exportAnnotatedPgn, saveSummaryImage } from "@/lib/export";
 import { CLASS_META, Mood, classLabel } from "@/ui/classes";
 import { GameAnalysis } from "@/lib/analyze";
-import { CLASS_ORDER, Side, countClasses, formatSeconds, keyMoments, openingName, phaseAccuracy, resultFor, timeSummary } from "@/lib/stats";
+import { CLASS_ORDER, Side, countClasses, formatSeconds, keyMoments, phaseAccuracy, resultFor, timeSummary } from "@/lib/stats";
 import { t, Key } from "@/lib/i18n";
 import { verdictFor } from "@/lib/commentary";
 
@@ -16,13 +17,14 @@ interface Props {
   onSideChange: (s: Side) => void;
   onReview: (position?: number) => void;
   onBack: () => void;
+  onPractiseOpening: (openingId: string) => void;
 }
 
 const playerName = (name: string | undefined, fallback: string) => (name && name !== "?" ? name : fallback);
 
 const moodFor = (acc: number): Mood => (acc >= 90 ? "proud" : acc >= 75 ? "happy" : acc >= 55 ? "thinking" : "worried");
 
-export default function Summary({ a, side, sideKnown, onSideChange, onReview, onBack }: Props) {
+export default function Summary({ a, side, sideKnown, onSideChange, onReview, onBack, onPractiseOpening }: Props) {
   const mine = a.accuracy[side];
   const opp = a.accuracy[side === "white" ? "black" : "white"];
   const counts = countClasses(a, side);
@@ -31,7 +33,6 @@ export default function Summary({ a, side, sideKnown, onSideChange, onReview, on
   const result = resultFor(a.headers, side);
   const resultText = result === "unknown" ? "" : t(`summary.${result}` as Key);
   const phases = phaseAccuracy(a, side);
-  const opening = openingName(a);
   const myTime = timeSummary(a, side);
   const oppTime = timeSummary(a, side === "white" ? "black" : "white");
 
@@ -97,8 +98,9 @@ export default function Summary({ a, side, sideKnown, onSideChange, onReview, on
             )
           )}
         </div>
-        {opening && <p className="muted">{t("summary.opening")}: {opening}</p>}
       </div>
+
+      <OpeningCard a={a} side={side} onReview={onReview} onPractise={onPractiseOpening} />
 
       {myTime && (
         <div className="card time-card">
