@@ -49,6 +49,12 @@ Mate gives you the coach part for free, on your own computer, for the games you 
   resigned, stalemate, draw), and the coach says it in words.
 - **Learn from your own games.** Your mistakes, your opponent's slips and their strong moves become training positions.
 - **Lessons and puzzles** in the same calm three-step flow: your task, your move, why it works.
+- **Openings you can learn and practise.** Eleven popular openings (Italian, Ruy Lopez, London, Queen's Gambit, Scotch;
+  Caro-Kann, Sicilian Dragon, French, Scandinavian, QGD, King's Indian), each with the idea, plans and the trap to know.
+  Learn shows what masters play in every position, with how often and how it scores. Practise has you play your side
+  against an opponent that picks real master moves, and tells you when you leave the known lines.
+- **Your opening, after every game.** The summary says how long you followed theory, who left it first, what masters
+  play there and your first slip in the opening, with a button to practise that opening.
 
 ## Where it reads games from
 
@@ -185,7 +191,7 @@ latest games.
 - **Your games stay on your computer.** Stockfish runs in your browser as WebAssembly. No server, no account, no
   analytics.
 - **It only talks to the sites it reads games from**: lichess, chess.com and Duolingo, to fetch the game you asked for,
-  plus the Lichess puzzle API for puzzles. Duolingo is read through your own logged-in page; Mate never sees your password.
+  plus the Lichess puzzle API for puzzles and the Lichess masters database for openings. Duolingo is read through your own logged-in page; Mate never sees your password.
 - **Honest about what it knows.** The explanations come from rules on top of the engine's lines. When a position was
   already decided, the coach says so instead of pretending a move mattered.
 - **Tested.** Logic checks and end-to-end tests drive the built extension in a real Chrome, from loading a game to the
@@ -199,6 +205,7 @@ latest games.
 | `contextMenus` | "Check with Mate" in the right-click menu for a selected PGN. |
 | `lichess.org`, `www.chess.com`, `api.chess.com` | Fetch the game you open and your latest games, and show the button on those sites. |
 | `www.duolingo.com` | Show the button on your Duolingo Chess matches and read the match you click. |
+| `explorer.lichess.ovh` | Look up what masters play in an opening position (Openings tab and the opening report). |
 
 ## How it works
 

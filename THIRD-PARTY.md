@@ -63,6 +63,9 @@ Build and test tools (Vite, TypeScript, tsx, sharp) are not shipped in the exten
 
 - Puzzles are fetched live from the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0) and are not
   stored in this repository.
+- Opening statistics are fetched live from the [Lichess opening explorer](https://lichess.org/analysis#explorer)
+  (masters database) and cached in your browser. The opening lines, ideas and plans in `src/lib/repertoire.ts` are
+  written for Mate.
 - Reading Duolingo Chess matches follows the approach of
   [duolingo-chess-history](https://github.com/JohnVitor-Dev/duolingo-chess-history) by John Vitor (MIT). No code was
   copied; Mate has its own implementation.

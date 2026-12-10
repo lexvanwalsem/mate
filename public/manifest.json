@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "0.20.1",
+  "version": "0.21.0",
   "description": "__MSG_extDescription__",
   "default_locale": "en",
   "action": {
@@ -19,7 +19,8 @@
     "https://lichess.org/*",
     "https://www.chess.com/*",
     "https://api.chess.com/*",
-    "https://www.duolingo.com/*"
+    "https://www.duolingo.com/*",
+    "https://explorer.lichess.ovh/*"
   ],
   "content_scripts": [
     {

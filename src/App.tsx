@@ -16,12 +16,13 @@ import { saveTraining, loadMistakes } from "./lib/mistakes";
 import Learn from "./screens/Learn";
 import Puzzles from "./screens/Puzzles";
 import Train from "./screens/Train";
+import Openings from "./screens/Openings";
 import Mascot from "./ui/Mascot";
 import LangMenu from "./ui/LangMenu";
 import StyleMenu from "./ui/StyleMenu";
 import { setReactionsEnabled } from "./lib/reactions";
 
-type Tab = "analyze" | "lessons" | "puzzles" | "train";
+type Tab = "analyze" | "openings" | "lessons" | "puzzles" | "train";
 
 type Screen = { name: "home" } | { name: "loading"; text: string; progress?: number } | { name: "summary" } | { name: "review"; start: number };
 
@@ -34,6 +35,8 @@ export default function App() {
   const [error, setError] = useState<string>();
   const [recent, setRecent] = useState(loadHistory);
   const [tab, setTab] = useState<Tab>("analyze");
+  // an opening to open on the Openings tab, chosen from the opening report of a game
+  const [openingFocus, setOpeningFocus] = useState<string>();
   const [progress, setProgress] = useState(loadProgress);
   setLang(settings.lang);
   document.title = t("app.name");
@@ -98,6 +101,7 @@ export default function App() {
   if (tab === "lessons") content = <Learn pieceSet={settings.pieceSet} progress={progress} onProgress={setProgress} getPool={getPool} />;
   else if (tab === "puzzles") content = <Puzzles pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
   else if (tab === "train") content = <Train pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
+  else if (tab === "openings") content = <Openings pieceSet={settings.pieceSet} onProgress={setProgress} focus={openingFocus} />;
   else if (screen.name === "loading") content = <Loading text={screen.text} progress={screen.progress} />;
   else if (screen.name === "summary" && analysis)
     content = (
@@ -111,19 +115,23 @@ export default function App() {
           setScreen({ name: "review", start: p ?? 0 });
         }}
         onBack={() => setScreen({ name: "home" })}
+        onPractiseOpening={(id) => {
+          setOpeningFocus(id);
+          setTab("openings");
+        }}
       />
     );
   else if (screen.name === "review" && analysis)
     content = <Review a={analysis} side={side} pieceSet={settings.pieceSet} start={screen.start} getPool={getPool} onBack={() => setScreen({ name: "summary" })} />;
   else content = <Home settings={settings} history={recent} level={levelOf(progress.xp)} onChangeSettings={updateSettings} onAnalyze={(i) => run(i)} error={error} />;
 
-  const tabs: Tab[] = ["analyze", "lessons", "puzzles", "train"];
+  const tabs: Tab[] = ["analyze", "openings", "lessons", "puzzles", "train"];
   return (
     <div className="app">
       <nav className="nav">
         <span className="brand"><Mascot size={34} /> {t("app.name")}</span>
         {tabs.map((id) => (
-          <button key={id} className={`tab ${tab === id ? "on" : ""}`} onClick={() => setTab(id)}>
+          <button key={id} className={`tab ${tab === id ? "on" : ""}`} onClick={() => { setTab(id); setOpeningFocus(undefined); }}>
             {t(`nav.${id}` as Key)}{id === "train" && loadMistakes().length ? ` (${loadMistakes().length})` : ""}
           </button>
         ))}
