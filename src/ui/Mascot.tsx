@@ -154,7 +154,7 @@ export default function Mascot({ mood = "idle", size = 140 }: Props) {
     return () => window.clearTimeout(timer);
   }, []);
   return (
-    <svg ref={ref} className={`mascot mascot-${mood} ${hop ? "hop" : ""} ${fun ? `fun-${fun}` : ""}`} key={hop} onClick={() => setHop(hop + 1)} width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="Blokje">
+    <svg ref={ref} className={`mascot mascot-${mood} ${hop ? "hop" : ""} ${fun ? `fun-${fun}` : ""}`} key={hop} onClick={() => setHop(hop + 1)} width={size} height={size} viewBox="0 0 200 200" role="img" aria-label="Mate">
       <defs>
         <linearGradient id="mascot-body" gradientUnits="userSpaceOnUse" x1="0" y1="26" x2="0" y2="186">
           <stop offset="0" style={{ stopColor: "var(--m-top)" }} />
