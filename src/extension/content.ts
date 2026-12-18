@@ -25,10 +25,9 @@ function detectUser(): string | undefined {
 /** The page URL when it is a game, else a game link in the page (e.g. the Game Review button after a chess.com game). */
 function findGameUrl(): string | undefined {
   if (isGameUrl(location.href)) return location.href;
-  const link = document.querySelector<HTMLAnchorElement>(
-    'a[href*="/game/live/"], a[href*="/game/daily/"], a[href*="/game/computer/"], a[href*="/analysis/game/"]'
-  );
-  return link && isGameUrl(link.href) ? link.href : undefined;
+  // Also the short form /game/<id>; the first link that really is a game wins.
+  const links = document.querySelectorAll<HTMLAnchorElement>('a[href*="/game/"]');
+  return [...links].find((l) => isGameUrl(l.href))?.href;
 }
 
 /** What to analyze: the open game, or else the latest game of this user on this site. */

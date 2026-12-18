@@ -38,7 +38,8 @@ async function fetchChessCom(kind: "live" | "daily", id: string, side?: "white" 
   const cb = await fetch(`https://www.chess.com/callback/${kind}/game/${id}`);
   if (!cb.ok) throw new Error(t("err.chesscom", { status: cb.status }));
   const data = await cb.json();
-  const headers = data?.pgnHeaders ?? {};
+  // chess.com moved the headers into data.game; read both places.
+  const headers = data?.pgnHeaders ?? data?.game?.pgnHeaders ?? {};
   const white: string | undefined = headers.White;
   const black: string | undefined = headers.Black;
   const dateStr: string | undefined = headers.Date ?? headers.UTCDate;
@@ -61,6 +62,8 @@ async function fetchChessCom(kind: "live" | "daily", id: string, side?: "white" 
       if (hit?.pgn) return { pgn: hit.pgn, source: "chesscom", url: hit.url, side };
     }
   }
+  // Not (yet) in the public archive: build it from the moves on the game page itself.
+  if (data?.game?.moveList) return { pgn: pgnFromPageGame(data.game), source: "chesscom", url: `https://www.chess.com/game/${kind}/${id}`, side };
   throw new Error(t("err.chesscomPgn"));
 }
 
@@ -70,11 +73,16 @@ async function fetchChessComComputer(id: string, side?: "white" | "black"): Prom
   if (!res.ok) throw new Error(t("err.chesscom", { status: res.status }));
   const game = (await res.json())?.game;
   if (!game?.moveList) throw new Error(t("err.chesscomPgn"));
-  const headers: Record<string, string | number> = game.pgnHeaders ?? {};
+  return { pgn: pgnFromPageGame(game), source: "chesscom", url: `https://www.chess.com/game/computer/${id}`, side };
+}
+
+/** A PGN from the game data on a chess.com game page: its headers and its moves (as TCN). */
+function pgnFromPageGame(game: { moveList: string; pgnHeaders?: Record<string, string | number> }): string {
+  const headers = game.pgnHeaders ?? {};
   const board = new Chess(typeof headers.FEN === "string" ? headers.FEN : undefined);
   for (const m of decodeTcn(game.moveList)) board.move(m);
   for (const [k, v] of Object.entries(headers)) board.setHeader(k, String(v));
-  return { pgn: board.pgn(), source: "chesscom", url: `https://www.chess.com/game/computer/${id}`, side };
+  return board.pgn();
 }
 
 /** Which side did `user` play in this PGN? */
@@ -149,6 +157,13 @@ export async function loadGame(input: string, sideHint?: "white" | "black", user
     ?? url.match(/chess\.com\/(?:[a-z]{2}\/)?(live|daily)(?:\/game)?\/(?:game\/)?(\d+)/);
   if (cc) {
     const g = await fetchChessCom(cc[1] as "live" | "daily", cc[2], sideHint);
+    return { ...g, pgn: validatePgn(g.pgn) };
+  }
+
+  // The short form chess.com/game/<id>: try a live game first, then a daily one.
+  const short = url.match(/chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(\d+)/);
+  if (short) {
+    const g = await fetchChessCom("live", short[1], sideHint).catch(() => fetchChessCom("daily", short[1], sideHint));
     return { ...g, pgn: validatePgn(g.pgn) };
   }
 
