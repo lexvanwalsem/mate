@@ -49,6 +49,10 @@ Mate gives you the coach part for free, on your own computer, for the games you 
   resigned, stalemate, draw), and the coach says it in words.
 - **Learn from your own games.** Your mistakes, your opponent's slips and their strong moves become training positions.
 - **Lessons and puzzles** in the same calm three-step flow: your task, your move, why it works.
+- **Find the mate.** A drill for spotting mates fast: **Flash** shows the position for a few seconds and fades the
+  pieces, so you play the mate from memory (it shows shorter as you get better); **Speed** gives you three minutes for as
+  many mates as you can. Mate in 1, 2 or 3, from the Lichess puzzle database. A miss names the mate pattern
+  (back-rank mate, smothered mate, Anastasia's mate...) and shows the line.
 - **Openings you can learn and practise.** Eleven popular openings (Italian, Ruy Lopez, London, Queen's Gambit, Scotch;
   Caro-Kann, Sicilian Dragon, French, Scandinavian, QGD, King's Indian), each with the idea, plans and the trap to know.
   Learn shows what masters play in every position, with how often and how it scores. Practise has you play your side

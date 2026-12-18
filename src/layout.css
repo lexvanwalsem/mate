@@ -597,3 +597,17 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
 [data-theme="dark"] .op-doubt { color: #ff9b93; }
 .op-next { padding: 8px 10px; border-radius: 12px 12px 12px 5px; background: #e2f7ee; color: #145c43; }
 [data-theme="dark"] .op-next { background: #12392c; color: #a8ecd2; }
+
+/* ---------- find the mate: flash and speed ---------- */
+.mate-board { position: relative; }
+.mate-board .piece { transition: opacity 0.45s ease; }
+.mate-board.pieces-hidden .piece { opacity: 0.05; }
+.flash-bar { position: absolute; left: 0; bottom: -8px; height: 5px; border-radius: 3px; background: var(--violet); transition: width 0.1s linear; }
+.mate-clock { font-family: var(--font-display); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.mate-clock.low { color: #e5384f; animation: mate-pulse 1s ease-in-out infinite; }
+@keyframes mate-pulse { 50% { opacity: 0.55; } }
+.mate-settings { padding: 12px 14px; display: grid; gap: 8px; }
+.mate-settings .op-modes .chip { flex: 1; justify-content: center; }
+.mate-explain { margin: 0; font-size: 12.5px; line-height: 1.4; }
+.chip.mate-chip { font-weight: 700; }
+.mate-side { height: calc(44px + 12px + var(--board)); overflow: auto; }
