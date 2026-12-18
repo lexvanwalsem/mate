@@ -17,12 +17,21 @@ import Learn from "./screens/Learn";
 import Puzzles from "./screens/Puzzles";
 import Train from "./screens/Train";
 import Openings from "./screens/Openings";
+import Today, { Go } from "./screens/Today";
+import MateDrill from "./screens/MateDrill";
+import { saveInsight } from "./lib/insights";
 import Mascot from "./ui/Mascot";
 import LangMenu from "./ui/LangMenu";
 import StyleMenu from "./ui/StyleMenu";
 import { setReactionsEnabled } from "./lib/reactions";
 
-type Tab = "analyze" | "openings" | "lessons" | "puzzles" | "train";
+// Four places: today's plan, your games, learning (explained) and practising (you do it).
+type Tab = "today" | "analyze" | "learn" | "practice";
+type LearnSub = "lessons" | "openings";
+type PracticeSub = "mistakes" | "mate" | "puzzles";
+const SUBS: { learn: LearnSub[]; practice: PracticeSub[] } = { learn: ["lessons", "openings"], practice: ["mistakes", "mate", "puzzles"] };
+// The extension opens a game as index.html#url=...: then start on Analyze, else on Today.
+const startsWithGame = () => /(^|&)(url|pgn)=/.test(location.hash.slice(1));
 
 type Screen = { name: "home" } | { name: "loading"; text: string; progress?: number } | { name: "summary" } | { name: "review"; start: number };
 
@@ -34,7 +43,11 @@ export default function App() {
   const [sideKnown, setSideKnown] = useState(false);
   const [error, setError] = useState<string>();
   const [recent, setRecent] = useState(loadHistory);
-  const [tab, setTab] = useState<Tab>("analyze");
+  const [tab, setTab] = useState<Tab>(startsWithGame() ? "analyze" : "today");
+  const [learnSub, setLearnSub] = useState<LearnSub>("lessons");
+  const [practiceSub, setPracticeSub] = useState<PracticeSub>("mistakes");
+  // a lesson to open right away, chosen on the Today page
+  const [lessonFocus, setLessonFocus] = useState<string>();
   // an opening to open on the Openings tab, chosen from the opening report of a game
   const [openingFocus, setOpeningFocus] = useState<string>();
   const [progress, setProgress] = useState(loadProgress);
@@ -56,6 +69,7 @@ export default function App() {
 
   const run = async (input: string, sideHint?: Side) => {
     setError(undefined);
+    setTab("analyze");
     try {
       setScreen({ name: "loading", text: t("loading.fetch") });
       const game: LoadedGame = await loadGame(input, sideHint, settings.usernames.split(","));
@@ -79,6 +93,7 @@ export default function App() {
       addToHistory({ title: `${result.headers.White} - ${result.headers.Black}`, pgn: game.pgn });
       setRecent(loadHistory());
       setAnalysis(result);
+      saveInsight(result, picked.side);
       setScreen({ name: "summary" });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -97,11 +112,36 @@ export default function App() {
     }
   }, []);
 
+  const go = (g: Go) => {
+    setOpeningFocus(undefined);
+    setLessonFocus(undefined);
+    if (g.to === "analyze") {
+      setTab("analyze");
+      setScreen({ name: "home" });
+    } else if (g.to === "opening" || g.to === "lesson") {
+      setTab("learn");
+      setLearnSub(g.to === "opening" ? "openings" : "lessons");
+      if (g.to === "opening") setOpeningFocus(g.id);
+      else setLessonFocus(g.id);
+    } else {
+      setTab("practice");
+      setPracticeSub(g.to);
+    }
+  };
+  const openTab = (id: Tab) => {
+    setTab(id);
+    setOpeningFocus(undefined);
+    setLessonFocus(undefined);
+  };
+  const ownMistakes = loadMistakes().length;
+
   let content;
-  if (tab === "lessons") content = <Learn pieceSet={settings.pieceSet} progress={progress} onProgress={setProgress} getPool={getPool} />;
-  else if (tab === "puzzles") content = <Puzzles pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
-  else if (tab === "train") content = <Train pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
-  else if (tab === "openings") content = <Openings pieceSet={settings.pieceSet} onProgress={setProgress} focus={openingFocus} getPool={getPool} />;
+  if (tab === "today") content = <Today progress={progress} onGo={go} />;
+  else if (tab === "learn" && learnSub === "lessons") content = <Learn key={lessonFocus} pieceSet={settings.pieceSet} progress={progress} onProgress={setProgress} getPool={getPool} start={lessonFocus} />;
+  else if (tab === "learn") content = <Openings pieceSet={settings.pieceSet} onProgress={setProgress} focus={openingFocus} getPool={getPool} />;
+  else if (tab === "practice" && practiceSub === "mistakes") content = <Train pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
+  else if (tab === "practice" && practiceSub === "mate") content = <div className="screen"><div className="player"><MateDrill pieceSet={settings.pieceSet} onProgress={setProgress} /></div></div>;
+  else if (tab === "practice") content = <Puzzles pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
   else if (screen.name === "loading") content = <Loading text={screen.text} progress={screen.progress} />;
   else if (screen.name === "summary" && analysis)
     content = (
@@ -109,7 +149,7 @@ export default function App() {
         a={analysis}
         side={side}
         sideKnown={sideKnown}
-        onSideChange={(s) => { setSide(s); setSideKnown(true); }}
+        onSideChange={(s) => { setSide(s); setSideKnown(true); saveInsight(analysis, s); }}
         onReview={(p) => {
           saveTraining(analysis, side);
           setScreen({ name: "review", start: p ?? 0 });
@@ -117,7 +157,8 @@ export default function App() {
         onBack={() => setScreen({ name: "home" })}
         onPractiseOpening={(id) => {
           setOpeningFocus(id);
-          setTab("openings");
+          setTab("learn");
+          setLearnSub("openings");
         }}
       />
     );
@@ -125,16 +166,33 @@ export default function App() {
     content = <Review a={analysis} side={side} pieceSet={settings.pieceSet} start={screen.start} getPool={getPool} onBack={() => setScreen({ name: "summary" })} />;
   else content = <Home settings={settings} history={recent} level={levelOf(progress.xp)} onChangeSettings={updateSettings} onAnalyze={(i) => run(i)} error={error} />;
 
-  const tabs: Tab[] = ["analyze", "openings", "lessons", "puzzles", "train"];
+  const tabs: Tab[] = ["today", "analyze", "learn", "practice"];
+  const subs = tab === "learn" ? SUBS.learn : tab === "practice" ? SUBS.practice : [];
+  const subOn = tab === "learn" ? learnSub : practiceSub;
+  const setSub = (id: string) => {
+    setOpeningFocus(undefined);
+    setLessonFocus(undefined);
+    if (tab === "learn") setLearnSub(id as LearnSub);
+    else setPracticeSub(id as PracticeSub);
+  };
   return (
     <div className="app">
       <nav className="nav">
         <span className="brand"><Mascot size={34} /> {t("app.name")}</span>
         {tabs.map((id) => (
-          <button key={id} className={`tab ${tab === id ? "on" : ""}`} onClick={() => { setTab(id); setOpeningFocus(undefined); }}>
-            {t(`nav.${id}` as Key)}{id === "train" && loadMistakes().length ? ` (${loadMistakes().length})` : ""}
+          <button key={id} className={`tab ${tab === id ? "on" : ""}`} onClick={() => openTab(id)}>
+            {t(`nav.${id}` as Key)}
           </button>
         ))}
+        {subs.length > 0 && (
+          <span className="subnav" role="tablist">
+            {subs.map((id) => (
+              <button key={id} role="tab" aria-selected={subOn === id} className={`sub ${subOn === id ? "on" : ""}`} onClick={() => setSub(id)}>
+                {t(`nav.${id}` as Key)}{id === "mistakes" && ownMistakes ? ` (${ownMistakes})` : ""}
+              </button>
+            ))}
+          </span>
+        )}
         <span className="grow" />
         <StyleMenu settings={settings} onChange={updateSettings} />
         <button className="theme-btn" aria-label={t("nav.theme")} title={t("nav.theme")} onClick={() => updateSettings({ ...settings, dark: !settings.dark })}>
@@ -152,7 +210,7 @@ export default function App() {
           {t("nav.level", { n: levelOf(progress.xp) })} · {t("nav.xp", { n: progress.xp })}
         </span>
       </nav>
-      <main className="main" key={`${tab}-${screen.name}`}>{content}</main>
+      <main className="main" key={`${tab}-${tab === "learn" ? learnSub : tab === "practice" ? practiceSub : ""}-${screen.name}`}>{content}</main>
     </div>
   );
 }

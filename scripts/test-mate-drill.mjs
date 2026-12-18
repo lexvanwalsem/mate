@@ -61,9 +61,9 @@ try {
     return board();
   };
 
-  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Puzzles")).click()`);
+  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Practise")).click()`);
   await sleep(500);
-  expect("Puzzles has a Find the mate chip", await button("Find the mate", ".chips"));
+  expect("Practise has a Find the mate switch", await button("Find the mate", ".nav"));
   await sleep(3000);
   if (process.env.DEBUG) console.log("BODY", (await ev(`document.body.innerText`)).replace(/\s+/g, " ").slice(0, 600));
   let b = await waitStatus(["show"]);

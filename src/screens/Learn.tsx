@@ -21,6 +21,8 @@ interface Props {
   progress: Progress;
   onProgress: (p: Progress) => void;
   getPool: () => Promise<EnginePool>;
+  /** Open this lesson right away (from the Today page). */
+  start?: string;
 }
 
 // The piece that stands for each lesson on its button.
@@ -31,8 +33,8 @@ const LESSON_PIECE: Record<string, string> = {
   opening: "P", promotion: "Q",
 };
 
-export default function Learn({ pieceSet, progress, onProgress, getPool }: Props) {
-  const [lessonId, setLessonId] = useState<string>();
+export default function Learn({ pieceSet, progress, onProgress, getPool, start }: Props) {
+  const [lessonId, setLessonId] = useState<string | undefined>(start);
   const lesson = ALL_LESSONS.find((l) => l.id === lessonId);
 
   if (!lesson) {

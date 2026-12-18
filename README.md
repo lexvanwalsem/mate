@@ -47,6 +47,11 @@ Mate gives you the coach part for free, on your own computer, for the games you 
   second. **Why bad?** plays how a mistake gets punished.
 - **The end of the game is clear.** A crown on the winner's king, the reason on the loser's (checkmate, time out,
   resigned, stalemate, draw), and the coach says it in words.
+- **A plan for today.** The **Today** page looks at your last analyzed games (missed mates, walking into mate,
+  blunders, the opening you played) and picks a short session: the mate drill when you miss mates, your own mistakes
+  when you blunder, your opening, the next lesson. Each task says why it is there.
+- **Four places, no hunting.** **Today**, **Analyze**, **Learn** (lessons and openings: explained to you) and
+  **Practise** (your mistakes, Find the mate, puzzles: you do it yourself).
 - **Learn from your own games.** Your mistakes, your opponent's slips and their strong moves become training positions.
 - **Lessons and puzzles** in the same calm three-step flow: your task, your move, why it works.
 - **Find the mate.** A drill for spotting mates fast: **Flash** shows the position for a few seconds and fades the
@@ -185,7 +190,7 @@ settings tells you which build is running.
 2. Press **Check with Mate** (or the Mate icon in the toolbar).
 3. Read the summary, press **Start review**, and walk through the game with **Next**.
 4. On a move you want to understand: **The idea**, **Why bad?**, or drag a piece to try your own line.
-5. Open **Training** later to practise the positions from your games.
+5. Open **Today** later: it tells you what to practise, with one click to start. Or go to **Practise** > **Your mistakes**.
 
 Tip: put your chess.com and lichess usernames on the start page. Mate then knows which side you played and shows your
 latest games.

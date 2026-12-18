@@ -47,7 +47,9 @@ try {
   // Starting the review saves the exercises from this game.
   await ev(`[...document.querySelectorAll("button")].find((b) => b.innerText.includes("Start review")).click()`);
   await sleep(500);
-  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Training")).click()`);
+  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Practise")).click()`);
+  await sleep(300);
+  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Your mistakes")).click()`);
   await sleep(600);
 
   const item = JSON.parse(await ev(`localStorage.getItem("zetje-mistakes")`)).items[0];
