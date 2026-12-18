@@ -47,7 +47,7 @@ Taken unchanged from Chesskit, which lists them as below (the same entries as in
 | `public/pieces/letter` | [usolando](https://lichess.org/@/usolando) | AGPLv3+ |
 | `public/pieces/pixel` | therealqtpi | AGPLv3+ |
 
-Blokje the mascot, the icons and the board colours are made for Mate (AGPL-3.0).
+The mascot, the Mate piece set, the icons and the board colours are made for Mate (AGPL-3.0).
 
 ## Libraries bundled into the extension
 
