@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/icons/mate-128.png" alt="Blokje, the Mate mascot" width="110" height="110">
+  <img src="public/icons/mate-128.png" alt="Mate, the mascot" width="110" height="110">
 </p>
 
 <h1 align="center">Mate</h1>
 
 <p align="center">
   <b>A chess coach that sits next to your board, for free.</b><br>
-  Finish a game on chess.com, lichess or Duolingo, press <b>Check with Mate</b>, and Blokje walks you through it:
+  Finish a game on chess.com, lichess or Duolingo, press <b>Check with Mate</b>, and Mate walks you through it:
   what every move did, what was better, why, and what would have happened next. Stockfish runs on your own computer.
 </p>
 
@@ -141,21 +141,21 @@ date. Under the field it says on which site each name was found.
   <img src="docs/home.png" alt="The start page with the latest games of two players from lichess and chess.com" width="900">
 </p>
 
-### Blokje
+### The mascot
 
-Blokje is a little rook with big eyes that follow your mouse. He cheers at a brilliant move, worries at a blunder and
-falls asleep when there is nothing to do. The Blokje piece set is drawn in his style, and with **Pieces react to the
+Mate is a little rook with big eyes that follow your mouse. He cheers at a brilliant move, worries at a blunder and
+falls asleep when there is nothing to do. The Mate piece set is drawn in his style, and with **Pieces react to the
 board** on, a king in check gets a fright, a loose piece worries and the piece that just captured is happy. Prefer
 classic pieces? Ten sets and five board colours are in the knight menu in the header, on every screen.
 
 <p align="center">
-  <img src="docs/dark.png" alt="The review in dark mode with the Blokje pieces" width="900">
+  <img src="docs/dark.png" alt="The review in dark mode with the Mate pieces" width="900">
 </p>
 
 ### And more
 
 - Draw on the board: right-drag an arrow, right-click a square (shift red, alt yellow, ctrl green).
-- Dark mode, sound effects, a daily XP goal, levels and streaks, Blokje colours you unlock by playing.
+- Dark mode, sound effects, a daily XP goal, levels and streaks, mascot colours you unlock by playing.
 - Export the game as an annotated PGN, or save the summary as an image.
 - Dutch and English, following your browser language.
 
@@ -170,7 +170,7 @@ npm run build
 
 1. Open `chrome://extensions` and switch on **Developer mode**.
 2. Click **Load unpacked** and select the `dist` folder.
-3. Pin the extension (puzzle icon, then the pin) so Blokje stays in your toolbar.
+3. Pin the extension (puzzle icon, then the pin) so Mate stays in your toolbar.
 
 After a new build, press the refresh icon on the extension card. The version on the card and at the bottom of the
 settings tells you which build is running.
@@ -178,7 +178,7 @@ settings tells you which build is running.
 ## Use
 
 1. Finish a game on chess.com or lichess, or open duolingo.com/chess-matches.
-2. Press **Check with Mate** (or the Blokje icon in the toolbar).
+2. Press **Check with Mate** (or the Mate icon in the toolbar).
 3. Read the summary, press **Start review**, and walk through the game with **Next**.
 4. On a move you want to understand: **The idea**, **Why bad?**, or drag a piece to try your own line.
 5. Open **Training** later to practise the positions from your games.
@@ -225,7 +225,7 @@ page, and the page fetches the PGN. Stockfish evaluates every position. The move
 ## Limits
 
 - The explanations are rules on top of an engine, not a human coach: deep strategic plans ("prepare a kingside attack")
-  are out of reach. When a move fits no rule, Blokje calls it a quiet move.
+  are out of reach. When a move fits no rule, the coach calls it a quiet move.
 - Depth is set on the start page; deeper is better and slower. A long game at the default depth takes a minute or two.
 - Duolingo's match pages and API are not documented. If Duolingo changes them, the buttons may stop appearing.
 - chess.com sometimes blocks automated traffic; in your own browser that is normally not a problem.
@@ -256,7 +256,7 @@ without scrolling, `DARK=1` for dark mode) and `test-audit` (no clipped text, bo
 | `src/engine/` | Stockfish pool, win chance, accuracy, move classification, rating estimate |
 | `src/lib/` | Loading games (`sources`, `tcn`, `duolingo`, `recentGames`), the analysis, explanations (`explain`, `materialLoss`, `gameEnd`), training, puzzles, lessons, settings, texts (`i18n`) |
 | `src/screens/` | Start page, summary, review, lessons, puzzles, training |
-| `src/ui/` | Board, Blokje, task card, player bars, charts |
+| `src/ui/` | Board, mascot, task card, player bars, charts |
 | `scripts/` | Piece and icon generators, logic checks and end-to-end tests |
 | `public/` | Manifest, locales, icons, piece sets, sounds, Stockfish builds |
 

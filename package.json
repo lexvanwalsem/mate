@@ -1,6 +1,6 @@
 {
   "name": "mate",
-  "version": "0.21.3",
+  "version": "0.21.4",
   "description": "Mate: a free chess coach next to your board. Check your chess.com, lichess and Duolingo games with Stockfish, running locally in a Chrome extension.",
   "private": true,
   "license": "AGPL-3.0-or-later",
