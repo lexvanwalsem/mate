@@ -33,9 +33,10 @@
     "check:tcn": "tsx scripts/check-tcn.ts",
     "check:chesscom-bot": "tsx scripts/check-chesscom-bot.ts",
     "check:material": "tsx scripts/check-material-loss.ts",
-    "test": "npm run typecheck && npm run check:lessons && npm run check:reactions && npm run check:material && npm run check:duolingo && npm run check:tcn && npm run check:openings && npm run check:opening-why",
+    "test": "npm run typecheck && npm run check:lessons && npm run check:reactions && npm run check:material && npm run check:duolingo && npm run check:tcn && npm run check:openings && npm run check:opening-why && npm run check:time-control",
     "check:openings": "tsx scripts/check-openings.ts",
-    "check:opening-why": "tsx scripts/check-opening-why.ts"
+    "check:opening-why": "tsx scripts/check-opening-why.ts",
+    "check:time-control": "tsx scripts/check-time-control.ts"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.0",

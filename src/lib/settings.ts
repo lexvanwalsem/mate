@@ -28,7 +28,7 @@ export function applyMascotTheme(id: string) {
 }
 
 export const PIECE_SETS = [
-  { id: "blokje", name: "Blokje" },
+  { id: "blokje", name: "Mate" },
   { id: "cburnett", name: "Classic" },
   { id: "merida", name: "Merida" },
   { id: "staunty", name: "Staunty" },
