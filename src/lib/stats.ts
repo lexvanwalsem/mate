@@ -110,7 +110,7 @@ export function clockAt(a: GameAnalysis, pos: number, color: Side): number | und
     if ((i % 2 === 0 ? "white" : "black") === color && a.clocks[i] !== undefined) return a.clocks[i];
   }
   // before the player's first move the clock still shows the starting time
-  const start = Number(a.headers.TimeControl?.match(/^(d+)/)?.[1]);
+  const start = Number(a.headers.TimeControl?.match(/^(\d+)/)?.[1]);
   return a.clocks.some((c) => c !== undefined) && start ? start : undefined;
 }
 

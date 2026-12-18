@@ -93,7 +93,8 @@ export async function analyzeGame(
     estimatedElo: computeEstimatedElo(
       positions,
       Number(parsed.headers.WhiteElo) || undefined,
-      Number(parsed.headers.BlackElo) || undefined
+      Number(parsed.headers.BlackElo) || undefined,
+      parsed.headers.TimeControl
     ),
     depth: opts.depth,
     multiPv: opts.multiPv,

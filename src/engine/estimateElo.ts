@@ -2,12 +2,14 @@
 import { ceilsNumber } from "@/lib/math";
 import { EstimatedElo, PositionEval } from "@/types/eval";
 import { MoveClassification as MC } from "@/types/enums";
+import { LOSS_WEIGHT, timeClass } from "@/lib/timeControl";
 
 // Rough rating estimate. The base is a folk heuristic, rating = 3100 * exp(-0.01 * average centipawn loss),
 // from a Lichess forum thread. It is known to be unreliable, so we make it conservative:
 //  - book and forced moves are ignored (they cost nothing and inflate the result),
 //  - with a known rating the estimate stays close to it (at most 200 away),
-//  - without one we pull towards a typical club rating, more so for short games.
+//  - without one we pull towards a typical club rating, more so for short games,
+//  - in faster games a lost centipawn weighs less (see LOSS_WEIGHT), since everyone errs more there.
 
 const PRIOR_RATING = 1500;
 const MAX_DEVIATION = 200;
@@ -36,23 +38,26 @@ function averageCpl(positions: PositionEval[], side: "white" | "black"): { cpl: 
   return { cpl: moves ? total / moves : 0, moves };
 }
 
-function estimate(positions: PositionEval[], side: "white" | "black", rating?: number): number {
+function estimate(positions: PositionEval[], side: "white" | "black", rating: number | undefined, weight = 1): number {
   const { cpl, moves } = averageCpl(positions, side);
-  const raw = 3100 * Math.exp(-0.01 * cpl);
+  const raw = 3100 * Math.exp(-0.01 * cpl * weight);
   let result: number;
   if (rating) {
     result = rating + ceilsNumber((raw - rating) * 0.4, -MAX_DEVIATION, MAX_DEVIATION);
   } else {
-    const weight = Math.min(0.7, moves / 60);
-    result = PRIOR_RATING * (1 - weight) + raw * weight;
+    const trust = Math.min(0.7, moves / 60);
+    result = PRIOR_RATING * (1 - trust) + raw * trust;
   }
   return Math.round(ceilsNumber(result, 400, 2800) / 50) * 50;
 }
 
-export const computeEstimatedElo = (positions: PositionEval[], whiteElo?: number, blackElo?: number): EstimatedElo | undefined => {
+/** The estimate for both players. `timeControl` is the PGN header, e.g. "180+2". */
+export const computeEstimatedElo = (positions: PositionEval[], whiteElo?: number, blackElo?: number, timeControl?: string): EstimatedElo | undefined => {
   if (positions.length < 6) return undefined;
+  const tc = timeClass(timeControl);
+  const weight = tc ? LOSS_WEIGHT[tc] : 1;
   return {
-    white: estimate(positions, "white", whiteElo ?? blackElo),
-    black: estimate(positions, "black", blackElo ?? whiteElo),
+    white: estimate(positions, "white", whiteElo ?? blackElo, weight),
+    black: estimate(positions, "black", blackElo ?? whiteElo, weight),
   };
 };
