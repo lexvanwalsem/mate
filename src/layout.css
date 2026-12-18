@@ -611,3 +611,37 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
 .mate-explain { margin: 0; font-size: 12.5px; line-height: 1.4; }
 .chip.mate-chip { font-weight: 700; }
 .mate-side { height: calc(44px + 12px + var(--board)); overflow: auto; }
+
+/* ---------- nav: Learn and Practise have a small switch next to the tabs ---------- */
+.nav .subnav { display: inline-flex; gap: 2px; padding: 3px; margin-left: 6px; border-radius: 12px; background: var(--violet-soft); }
+.nav .subnav .sub { border: 0; background: transparent; color: var(--violet-dark); font: inherit; font-size: 13.5px; font-weight: 500; padding: 6px 11px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+.nav .subnav .sub:hover { background: rgba(255, 255, 255, 0.6); }
+.nav .subnav .sub.on { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(10, 60, 70, 0.18); }
+[data-theme="dark"] .nav .subnav .sub.on { background: var(--violet); color: #fff; }
+
+/* ---------- puzzles: the kind of puzzle as a menu ---------- */
+.theme-pick { display: flex; align-items: center; gap: 10px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+.theme-pick select { flex: 1; font: inherit; font-weight: 500; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(15, 163, 163, 0.3); background: var(--violet-soft); color: var(--ink); cursor: pointer; }
+
+/* ---------- today ---------- */
+.main .today { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; max-width: 1060px; }
+.today-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.today-head h1 { font-size: 30px; color: var(--ink); letter-spacing: -0.5px; margin: 0 0 4px; }
+.today-advice { margin: 0; color: var(--muted); max-width: 520px; line-height: 1.45; }
+.today-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.today-task { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.today-task.done { opacity: 0.72; }
+.today-step { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--violet-soft); color: var(--violet-dark); }
+.today-task.done .today-step { background: #22c58b; color: #fff; }
+.today-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.today-text b { font-size: 15.5px; color: var(--ink); }
+.today-text span { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.today-task .btn { flex: none; min-width: 86px; }
+.today-side { display: grid; gap: 12px; }
+.today-goal, .today-games { padding: 16px 18px; display: grid; gap: 10px; }
+.today-goal h3, .today-games h3 { margin: 0; }
+.today-goal p, .today-games p { margin: 0; }
+.today-bar { height: 10px; border-radius: 6px; background: var(--violet-soft); overflow: hidden; }
+.today-bar span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #22b8b5, #0e9c9c); transition: width 0.6s var(--ease-out, ease-out); }
+.today-streak { font-weight: 600; color: #b7791f; }
+@media (max-width: 900px) { .main .today { grid-template-columns: 1fr; } }

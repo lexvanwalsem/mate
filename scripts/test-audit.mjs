@@ -95,6 +95,7 @@ try {
           await click(lang === "en" ? "Stop" : "Stoppen");
         }
       }
+      await click(lang === "en" ? "Learn" : "Leren");
       await click(lang === "en" ? "Lessons" : "Lessen");
       await check(`${tag} lessons`);
       const lessonCount = await ev(`document.querySelectorAll(".lesson-btn").length`);
@@ -108,6 +109,7 @@ try {
           if (!(await click(lang === "en" ? "Next" : "Volgende"))) break;
         }
       }
+      await click(lang === "en" ? "Practise" : "Oefenen");
       await click(lang === "en" ? "Puzzles" : "Puzzels");
       await sleep(2500);
       await check(`${tag} puzzles`);

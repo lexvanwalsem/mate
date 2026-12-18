@@ -52,6 +52,8 @@ try {
   const wrong = start.moves({ verbose: true }).find((m) => m.from + m.to !== right.slice(0, 4) && !m.san.includes("#"));
 
   const msg = async () => (await ev(`document.querySelector(".task-msg")?.innerText ?? ""`)) ?? "";
+  await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Practise")).click()`);
+  await sleep(300);
   await ev(`[...document.querySelectorAll(".nav button")].find((b) => b.innerText.startsWith("Puzzles")).click()`);
   for (let i = 0; i < 60; i++) { if (/Watch the board/.test(await msg())) break; await sleep(100); }
   expect("the puzzle starts by showing the opponent move", /Watch the board/.test(await msg()), JSON.stringify(await msg()));

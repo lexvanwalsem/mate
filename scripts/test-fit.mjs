@@ -50,10 +50,14 @@ try {
     const steps = [
       ["summary", async () => { await click("Analyze"); }],
       ["review", async () => { await click("Start review"); await sleep(300); await ev("document.querySelectorAll('.move')[14]?.click()"); }],
-      ["lessons", async () => { await click("Lessons"); }],
+      ["today", async () => { await click("Today"); await sleep(300); console.log("TODAY", JSON.stringify(await ev("[...document.querySelectorAll('.today-task, .today-games, .today-advice')].map(x => x.innerText.replace(/\\s+/g, ' ')).join(' | ')"))); }],
+      ["today-start", async () => { await click("Today"); await sleep(300); for (const [n, want] of [[0, "Your mistakes"], [2, "Find the mate"], [3, "Lessons"]]) { await click("Today"); await sleep(200); await ev(`document.querySelectorAll('.today-task .btn')[${n}].click()`); await sleep(400); const on = await ev("document.querySelector('.subnav .sub.on')?.innerText"); console.log(on?.startsWith(want) ? "PASS" : "FAIL", "Today task", n + 1, "opens", want, "->", on); } console.log("LESSON OPEN", await ev("!!document.querySelector('.player .board')")); }],
+      ["lessons", async () => { await click("Learn"); await click("Lessons"); }],
       ["lesson", async () => { await ev("document.querySelector('.lesson-btn')?.click()"); await click("Next"); }],
-      ["puzzles", async () => { await click("Puzzles"); await sleep(2500); }],
-      ["training", async () => { await click("Training"); await sleep(800); }],
+      ["openings", async () => { await click("Openings"); await sleep(1500); }],
+      ["puzzles", async () => { await click("Practise"); await click("Puzzles"); await sleep(2500); }],
+      ["mate", async () => { await click("Find the mate"); await sleep(3000); }],
+      ["training", async () => { await click("Your mistakes"); await sleep(800); }],
       ["home", async () => { await click("Analyze"); await click("Back to summary"); await click("Another game"); }],
     ];
     for (const [name, act] of steps) {

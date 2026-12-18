@@ -30,7 +30,7 @@ const ORANGE = "#ff8a1f";
 type Records = Record<string, number>; // "speed-2" -> best score, "flash-1" -> best streak
 
 /** A fast drill on mates: flash shows the position for a moment, speed gives you three minutes. */
-export default function MateDrill({ pieceSet, onProgress, chips }: { pieceSet: string; onProgress: (p: Progress) => void; chips: ReactNode }) {
+export default function MateDrill({ pieceSet, onProgress }: { pieceSet: string; onProgress: (p: Progress) => void }) {
   const [mode, setMode] = useState<Mode>("flash");
   const [depth, setDepth] = useState<MateDepth>(1);
   const [status, setStatus] = useState<Status>("loading");
@@ -282,7 +282,6 @@ export default function MateDrill({ pieceSet, onProgress, chips }: { pieceSet: s
         </div>
       </div>
       <div className="side-col mate-side">
-        {chips}
         <div className="card mate-settings">
           <div className="op-modes">
             <button className={`chip ${mode === "flash" ? "on" : ""}`} onClick={() => setMode("flash")}>{t("mate.flash")}</button>

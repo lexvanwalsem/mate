@@ -1,7 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import Confetti from "@/ui/Confetti";
-import MateDrill from "./MateDrill";
 import PlayBoard from "@/ui/PlayBoard";
 import TaskCard, { TaskStage } from "@/ui/TaskCard";
 import { useMoveFeedback } from "@/lib/useMoveFeedback";
@@ -28,7 +27,6 @@ type Sign = { square: string; cls: MC; effect: "great" | "good" | "bad" };
 export default function Puzzles({ pieceSet, onProgress, getPool }: { pieceSet: string; onProgress: (p: Progress) => void; getPool: () => Promise<EnginePool> }) {
   const fb = useMoveFeedback(getPool);
   const [theme, setTheme] = useState<PuzzleTheme>("daily");
-  const [drill, setDrill] = useState(false); // the mate drill instead of single puzzles
   const [puzzle, setPuzzle] = useState<Puzzle>();
   const [fen, setFen] = useState("");
   const [ply, setPly] = useState(0);
@@ -166,25 +164,17 @@ export default function Puzzles({ pieceSet, onProgress, getPool }: { pieceSet: s
     message = <><b>{t("puzzle.solved")}</b> +{XP_PER_PUZZLE} XP<span className="task-line">{t("task.line", { line })}</span></>;
   }
 
+  // The kind of puzzle, as a compact menu so the board keeps its room.
   const chips = (
-    <div className="chips">
-      <button className={`chip mate-chip ${drill ? "on" : ""}`} onClick={() => setDrill(true)}>{t("mate.title")}</button>
-      {PUZZLE_THEMES.map((th) => (
-        <button key={th} className={`chip ${!drill && th === theme ? "on" : ""}`} onClick={() => { setDrill(false); setTheme(th); }}>
-          {t(`theme.${th}` as Key)}
-        </button>
-      ))}
-    </div>
+    <label className="card theme-pick">
+      <span>{t("puzzle.kind")}</span>
+      <select value={theme} onChange={(e) => setTheme(e.target.value as PuzzleTheme)}>
+        {PUZZLE_THEMES.map((th) => (
+          <option key={th} value={th}>{t(`theme.${th}` as Key)}</option>
+        ))}
+      </select>
+    </label>
   );
-
-  if (drill)
-    return (
-      <div className="screen">
-        <div className="player">
-          <MateDrill pieceSet={pieceSet} onProgress={onProgress} chips={chips} />
-        </div>
-      </div>
-    );
 
   return (
     <div className="screen">
