@@ -9,6 +9,7 @@ import { GameAnalysis } from "@/lib/analyze";
 import { CLASS_ORDER, Side, countClasses, formatSeconds, keyMoments, phaseAccuracy, resultFor, timeSummary } from "@/lib/stats";
 import { t, Key } from "@/lib/i18n";
 import { verdictFor } from "@/lib/commentary";
+import { timeClass } from "@/lib/timeControl";
 
 interface Props {
   a: GameAnalysis;
@@ -30,6 +31,7 @@ export default function Summary({ a, side, sideKnown, onSideChange, onReview, on
   const counts = countClasses(a, side);
   const moments = keyMoments(a, side);
   const elo = a.estimatedElo?.[side];
+  const tc = timeClass(a.headers.TimeControl);
   const result = resultFor(a.headers, side);
   const resultText = result === "unknown" ? "" : t(`summary.${result}` as Key);
   const phases = phaseAccuracy(a, side);
@@ -66,7 +68,7 @@ export default function Summary({ a, side, sideKnown, onSideChange, onReview, on
         {elo && (
           <div className="card stat">
             <div className="stat-num"><CountUp value={Math.round(elo)} prefix="~" /></div>
-            <div className="stat-label">{t("summary.elo")}</div>
+            <div className="stat-label">{tc ? t("summary.eloIn", { tc: t(`tc.${tc}` as Key) }) : t("summary.elo")}</div>
           </div>
         )}
       </div>
