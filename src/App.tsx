@@ -101,7 +101,7 @@ export default function App() {
   if (tab === "lessons") content = <Learn pieceSet={settings.pieceSet} progress={progress} onProgress={setProgress} getPool={getPool} />;
   else if (tab === "puzzles") content = <Puzzles pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
   else if (tab === "train") content = <Train pieceSet={settings.pieceSet} onProgress={setProgress} getPool={getPool} />;
-  else if (tab === "openings") content = <Openings pieceSet={settings.pieceSet} onProgress={setProgress} focus={openingFocus} />;
+  else if (tab === "openings") content = <Openings pieceSet={settings.pieceSet} onProgress={setProgress} focus={openingFocus} getPool={getPool} />;
   else if (screen.name === "loading") content = <Loading text={screen.text} progress={screen.progress} />;
   else if (screen.name === "summary" && analysis)
     content = (

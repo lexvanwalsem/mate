@@ -11,6 +11,8 @@ export interface RepertoireOpening {
   idea: L;
   plans: L[];
   watch: L; // the classic mistake or trap
+  /** Main-line moves whose reason the general rules cannot see, by half-move index. */
+  notes?: Record<number, L>;
 }
 
 const line = (s: string) => s.split(" ");
@@ -122,6 +124,12 @@ export const REPERTOIRE: RepertoireOpening[] = [
     eco: "B18",
     side: "black",
     moves: line("e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7"),
+    notes: {
+      11: {
+        en: "h6 gives the bishop a way out: after h5 it can go to h7 instead of being trapped.",
+        nl: "h6 geeft de loper een uitweg: na h5 kan hij naar h7 in plaats van opgesloten te raken.",
+      },
+    },
     idea: {
       en: "A solid answer to 1.e4: ...c6 prepares ...d5, and the light bishop gets out before ...e6 locks it in.",
       nl: "Een stevig antwoord op 1.e4: ...c6 bereidt ...d5 voor, en de witte loper komt naar buiten vóór ...e6 hem opsluit.",

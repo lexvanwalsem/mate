@@ -574,3 +574,26 @@ h1, h2, h3 { font-weight: 600; letter-spacing: 0; }
 .opening-card p { margin: 0; font-size: 14px; line-height: 1.45; }
 .opening-name { font-family: var(--font-body); font-size: 13px; font-weight: 600; }
 .opening-actions { gap: 8px; flex-wrap: wrap; }
+
+/* openings: one compact bar, the chooser only when you ask for it, and the why of every move */
+.op-bar { display: flex; gap: 8px; align-items: stretch; }
+.op-current { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; height: 38px; border: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line, #dde6e8); color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.op-current-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.op-current-side { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.op-change { margin-left: auto; color: var(--violet); font-size: 12px; font-weight: 700; }
+.op-bar .op-modes { flex: 0 0 auto; }
+.op-bar .op-modes .chip { padding: 0 14px; height: 38px; }
+.op-chooser { padding: 14px 16px; display: grid; gap: 10px; }
+.op-chooser h3 { margin: 0; }
+.op-chooser .op-group { gap: 4px; }
+.op-choice { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 4px 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--violet-soft); color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.op-choice.on { box-shadow: inset 0 0 0 2px var(--violet); }
+.op-choice:hover { filter: brightness(0.97); }
+.op-choice-idea { grid-column: 1 / -1; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.op-why { padding: 14px 16px; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45; }
+.op-why h3 { margin: 0; font-size: 15px; }
+.op-why p { margin: 0; }
+.op-doubt { color: #b3261e; }
+[data-theme="dark"] .op-doubt { color: #ff9b93; }
+.op-next { padding: 8px 10px; border-radius: 12px 12px 12px 5px; background: #e2f7ee; color: #145c43; }
+[data-theme="dark"] .op-next { background: #12392c; color: #a8ecd2; }
