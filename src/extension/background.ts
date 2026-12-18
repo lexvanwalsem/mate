@@ -28,7 +28,7 @@ function scanPage(): { pgn?: string; url?: string } {
     if (looksLikePgn(text)) return { pgn: text };
   }
   const link = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[href]")).find((a) =>
-    /lichess\.org\/[a-zA-Z0-9]{8}|chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:live|daily)\/\d+/.test(a.href)
+    /lichess\.org\/[a-zA-Z0-9]{8}|chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:(?:live|daily)\/)?\d+/.test(a.href)
   );
   return link ? { url: link.href } : {};
 }
